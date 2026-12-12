@@ -1,0 +1,16 @@
+{
+  "data": {
+    "id": 51724,
+    "date_display": null,
+    "artist_display": null,
+    "credit_line": null,
+    "is_public_domain": true,
+    "copyright_notice": null,
+    "image_id": null
+  },
+  "info": { "license_text": "(생략)", "version": "1.16" },
+  "config": {
+    "iiif_url": "https://www.artic.edu/iiif/2",
+    "website_url": "https://www.artic.edu"
+  }
+}
