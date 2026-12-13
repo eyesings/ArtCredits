@@ -9,9 +9,9 @@ import Foundation
 import Testing
 @testable import ArtCredits
 
-private final class BundleToken {}
+final class BundleToken {}
 
-private func loadFixture(_ name: String) throws -> Data {
+func loadFixture(_ name: String) throws -> Data {
     let bundle = Bundle(for: BundleToken.self)
     let url = try #require(bundle.url(forResource: name, withExtension: "json"))
     return try Data(contentsOf: url)
