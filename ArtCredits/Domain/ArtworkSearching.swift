@@ -6,3 +6,8 @@
 //
 
 import Foundation
+
+protocol ArtworkSearching {
+    func search(query: String, page: Int) async throws -> ArtworkPage
+    func detail(id: Int) async throws -> ArtworkDetail
+}

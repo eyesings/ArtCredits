@@ -6,3 +6,9 @@
 //
 
 import Foundation
+
+struct ArtworkPage: Equatable {
+    let items: [Artwork]
+    let currentPage: Int
+    let hasNext: Bool
+}

@@ -6,3 +6,10 @@
 //
 
 import Foundation
+
+struct Artwork: Equatable {
+    let id: Int
+    let title: String
+    let artist: String?
+    let thumbnailURL: URL?
+}
