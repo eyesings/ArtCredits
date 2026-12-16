@@ -14,6 +14,12 @@ final class SearchViewModel {
     
     private(set) var items: [Artwork] = []
     private var lastQuery = ""
+    private var currentPage = 0
+    private var hasNext = false
+    private(set) var isLoadingNextPage = false {
+        didSet{onStateChange?()}
+    }
+    
     private(set) var state: SearchState = .idle {
         didSet { onStateChange?()}
     }
@@ -33,9 +39,12 @@ final class SearchViewModel {
         do {
             let page = try await repository.search(query: trimmed, page: 1)
             items = page.items
+            currentPage = page.currentPage
+            hasNext = page.hasNext
             state = items.isEmpty ? .empty : .loaded
         } catch {
             items = []
+            hasNext = false
             state = .failed(message(for: error))
         }
     }
@@ -50,6 +59,22 @@ final class SearchViewModel {
     
     func retry() async {
         await search(query: lastQuery)
+    }
+    
+    func loadNextPage() async {
+        guard state == .loaded, hasNext, !isLoadingNextPage else { return }
+        
+        isLoadingNextPage = true
+        defer { isLoadingNextPage = false}
+        
+        do {
+            let page = try await repository.search(query: lastQuery, page: currentPage + 1)
+            items += page.items
+            currentPage = page.currentPage
+            hasNext = page.hasNext
+        } catch {
+            
+        }
     }
     
 }

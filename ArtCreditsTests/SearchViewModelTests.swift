@@ -92,4 +92,49 @@ struct SearchViewModelTests {
         
         #expect(viewModel.state == .loaded)
     }
+    
+    @Test func 다음_페이지가_있으면_뒤에_붙는다() async {
+        let artWork = [
+            Artwork(id: 1, title: "A", artist: nil, thumbnailURL: nil),
+            Artwork(id: 2, title: "B", artist: nil, thumbnailURL: nil)
+        ]
+        
+        let fake = FakeArtworkRepository(
+            searchResult: .success(ArtworkPage(items: artWork, currentPage: 1, hasNext: true)),
+            detailResult: .failure(APIError.notJSON)
+        )
+        
+        let viewModel = SearchViewModel(repository: fake)
+        await viewModel.search(query: "cat")
+        
+        let artWorkNexPage = [
+            Artwork(id: 3, title: "C", artist: nil, thumbnailURL: nil),
+        ]
+        
+        fake.searchResult = .success(ArtworkPage(items: artWorkNexPage, currentPage: 2, hasNext: false))
+        await viewModel.loadNextPage()
+        
+        #expect(viewModel.items.count == 3)
+        #expect(viewModel.items.map{$0.id} == [1,2,3])
+    }
+    
+    @Test func 다음_페이지가_없으면_요청하지_않는다() async {
+        let artWork = [
+            Artwork(id: 1, title: "A", artist: nil, thumbnailURL: nil),
+            Artwork(id: 2, title: "B", artist: nil, thumbnailURL: nil)
+        ]
+        
+        let fake = FakeArtworkRepository(
+            searchResult: .success(ArtworkPage(items: artWork, currentPage: 1, hasNext: false)),
+            detailResult: .failure(APIError.notJSON)
+        )
+        
+        let viewModel = SearchViewModel(repository: fake)
+        await viewModel.search(query: "cat")
+        
+        fake.searchResult = .success(ArtworkPage(items: [Artwork(id: 3, title: "C", artist: nil, thumbnailURL: nil)], currentPage: 2, hasNext: false))
+        await viewModel.loadNextPage()
+        
+        #expect(viewModel.items.count == 2)
+    }
 }
