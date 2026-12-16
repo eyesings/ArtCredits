@@ -64,4 +64,32 @@ struct SearchViewModelTests {
         
         #expect(viewModel.state == .idle)
     }
+    
+    @Test func 요청이_많으면_잠시_후_문구를_보여준다() async {
+        let fake = FakeArtworkRepository(searchResult: .failure(APIError.rateLimited), detailResult: .failure(APIError.rateLimited))
+        
+        let viewModel = SearchViewModel(repository: fake)
+        await viewModel.search(query: "cat")
+        
+        #expect(viewModel.state == .failed("요청이 많아요. 잠시 후 다시 시도해주세요."))
+    }
+    
+    @Test func 실패_후_다시_시도하면_성공한다() async {
+        let fake = FakeArtworkRepository(
+            searchResult: .failure(APIError.httpStatus(500)),
+            detailResult: .failure(APIError.notJSON)
+        )
+        let viewModel = SearchViewModel(repository: fake)
+        await viewModel.search(query: "cat")
+        #expect(viewModel.state == .failed("작품을 불러오지 못했어요. 다시 시도해주세요"))
+        
+        let artWork = [
+            Artwork(id: 1, title: "C", artist: nil, thumbnailURL: nil)
+        ]
+        
+        fake.searchResult = .success(ArtworkPage(items: artWork, currentPage: 1, hasNext: false))
+        await viewModel.retry()
+        
+        #expect(viewModel.state == .loaded)
+    }
 }
